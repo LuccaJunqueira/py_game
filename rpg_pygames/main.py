@@ -1,49 +1,45 @@
-import pygame
-from player import Player
-from enemy import Enemy
-from map import draw_map
 from combat import combat
+from enemy import Enemy
+from player import Player
+import pygame, sys
+from map import draw_map
 
 pygame.init()
-
-SCREEN_WIDTH = 600
-SCREEN_HEIGHT = 400
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("RPG Pygame")
-
+screen = pygame.display.set_mode((640, 480))
 clock = pygame.time.Clock()
 
-# Cria player e inimigos
 player = Player(100, 300)
-enemies = [Enemy(400, 100), Enemy(500, 250)]
+enemy = Enemy(400, 300)
 
-running = True
-while running:
+while True:
+    screen.fill((0, 0, 0))
     draw_map(screen)
 
-    keys = pygame.key.get_pressed()
-    player.move(keys, SCREEN_WIDTH, SCREEN_HEIGHT)
-    player.draw(screen)
-
-    for enemy in enemies:
-        enemy.draw(screen)
-
-    pygame.display.update()
+    screen.blit(player.image, player.rect)
+    screen.blit(enemy.image, enemy.rect)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            running = False
+            pygame.quit()
+            sys.exit()
 
-    # Checa colisão para iniciar combate
-    for enemy in enemies:
-        if player.rect.colliderect(enemy.rect):
-            result = combat(screen, player, enemy)
-            if result:
-                enemies.remove(enemy)
-            else:
-                running = False
-            break
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        player.rect.x -= 5
+    if keys[pygame.K_RIGHT]:
+        player.rect.x += 5
+    if keys[pygame.K_UP]:
+        player.rect.y -= 5
+    if keys[pygame.K_DOWN]:
+        player.rect.y += 5
 
+    # Se encostar no inimigo → inicia batalha
+    if player.rect.colliderect(enemy.rect):
+        combat(screen, player, enemy)
+        # Sai do jogo após a batalha
+        enemy.rect.topleft = (-100, -100)
+        pygame.quit()
+        sys.exit()
+
+    pygame.display.flip()
     clock.tick(30)
-
-pygame.quit()
